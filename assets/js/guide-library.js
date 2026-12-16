@@ -25,19 +25,21 @@
   }
   const search = library.querySelector('#guide-search'), format = library.querySelector('#guide-format');
   const form = library.querySelector('#guide-form');
+  const language = library.querySelector('#guide-language');
   const status = library.querySelector('#guide-status'), empty = library.querySelector('[data-guide-empty]');
   const normalize = value => value.toLowerCase().replace(/[^a-z0-9]+/g,'');
   const update = () => {
     const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     let count = 0;
     cards.forEach(card => {
+      const cardTags = card.dataset.tags.split(' ');
       const text = normalize(card.textContent + ' ' + card.dataset.tags);
-      card.hidden = !terms.every(term => text.includes(normalize(term))) || !!format.value && !card.dataset.tags.split(' ').includes(format.value) || !!form.value && !card.dataset.tags.split(' ').includes(form.value);
+      card.hidden = !terms.every(term => text.includes(normalize(term))) || !!format.value && !cardTags.includes(format.value) || !!form.value && !cardTags.includes(form.value) || !!language.value && !cardTags.includes(language.value);
       if (!card.hidden) count++;
     });
     groups.forEach(section => section.hidden = ![...section.querySelectorAll('[data-guide-card]')].some(card => !card.hidden));
-    status.textContent = `${count} ${count === 1 ? 'guide' : 'guides'}${search.value || format.value || form.value ? ' found' : ''}`;
+    status.textContent = `${count} ${count === 1 ? 'guide' : 'guides'}${search.value || format.value || form.value || language.value ? ' found' : ''}`;
     empty.hidden = count > 0 || cards.length === 0;
   };
-  search.addEventListener('input',update); format.addEventListener('change',update); form.addEventListener('change',update); update();
+  search.addEventListener('input',update); format.addEventListener('change',update); form.addEventListener('change',update); language.addEventListener('change',update); update();
 })();
